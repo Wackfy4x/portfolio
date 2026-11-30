@@ -74,7 +74,10 @@ export async function ensureAdmin() {
     return;
   }
   const problem = passwordProblem(password);
-  if (problem) { console.warn(`[api] ADMIN_PASSWORD refusé : ${problem}`); return; }
+  if (problem) {
+    console.error(`\n[api] ⚠ Compte administrateur NON créé : ADMIN_PASSWORD refusé (${problem}).\n[api]   Corrigez ADMIN_PASSWORD puis redémarrez l'API.\n`);
+    return;
+  }
   await query('INSERT INTO admin_users (email, name, password_hash) VALUES ($1, $2, $3)',
     [email.trim().toLowerCase(), 'Administrateur', await hashPassword(password)]);
   console.log(`[api] Compte administrateur créé : ${email}`);

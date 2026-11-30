@@ -24,6 +24,10 @@ authRouter.post('/login', loginLimiter, ah(async (req, res) => {
   const { email, password } = z.object({ email: z.string().trim().toLowerCase(), password: z.string() }).parse(req.body);
   const { rows: [user] } = await query('SELECT * FROM admin_users WHERE email = $1', [email]);
   const ok = await checkPassword(password, user?.password_hash || DUMMY_HASH);
+  if (!user) {
+    const { rows: [{ n }] } = await query('SELECT count(*)::int AS n FROM admin_users');
+    if (n === 0) throw new HttpError(503, "Aucun compte administrateur n'existe encore : vérifiez ADMIN_EMAIL et ADMIN_PASSWORD (10 caractères minimum) puis redémarrez l'API.");
+  }
   if (!user || !ok) throw new HttpError(401, 'E-mail ou mot de passe incorrect');
   const { rows: [updated] } = await query('UPDATE admin_users SET last_login_at = now() WHERE id = $1 RETURNING *', [user.id]);
   setSessionCookie(req, res, updated);
