@@ -104,14 +104,14 @@ Prérequis : Node 20+ et Docker Desktop.
 
 ```bash
 npm install                          # installe aussi les dépendances de server/
-npm run dev:db                       # PostgreSQL dans Docker sur :5432
+npm run dev:db                       # PostgreSQL dans Docker sur :5433
 cp server/.env.example server/.env   # (Windows : copy server\.env.example server\.env)
 npm run dev:api                      # API sur :3001
 npm run dev                          # site sur :5173, /api est relayé vers :3001
 # puis http://localhost:5173/admin avec ADMIN_EMAIL / ADMIN_PASSWORD de server/.env
 ```
 
-Tests de l'API (base jetable dont le nom contient « test », à créer une fois avec `docker exec portfolio-db-dev createdb -U portfolio portfolio_test`) : `TEST_DATABASE_URL=postgres://portfolio:portfolio@localhost:5432/portfolio_test npm run test:api`.
+Tests de l'API (base jetable dont le nom contient « test », à créer une fois avec `docker exec portfolio-db-dev createdb -U portfolio portfolio_test`) : `TEST_DATABASE_URL=postgres://portfolio:portfolio@localhost:5433/portfolio_test npm run test:api`.
 
 ---
 
