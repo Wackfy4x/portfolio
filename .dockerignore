@@ -8,3 +8,5 @@ npm-debug.log*
 server/data
 admin.env
 .env
+**/node_modules
+server/.env

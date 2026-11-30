@@ -61,50 +61,57 @@ portfolio/
 
 ---
 
-## 🔐 Espace admin (`/admin`)
+## 🔐 Espace admin (`/admin`) et API
 
-L'admin permet de modifier **tout** le contenu : photo, profil, statut de recherche d'emploi et poste recherché, expériences (avec fiche entreprise : logo, secteur, taille, site, présentation, missions, réalisations), projets (page détaillée, captures, fonctionnalités, défis, résultats), formations, certifications, hackathons, compétences, langues…
+L'admin est une petite application web : tableau de bord, boîte de réception des messages du formulaire de contact, médiathèque (glisser-déposer), éditeur de chaque élément avec brouillon/publication, réordonnancement, duplication, Ctrl+S, export/import JSON. Il permet de modifier **tout** le contenu : photo, profil, statut de recherche d'emploi et poste recherché, expériences (fiche entreprise, missions, réalisations), projets, formations, certifications, hackathons, compétences, qualités, langues et textes des pages.
 
-### Comment ça marche
+### Architecture
 
 ```
 Navigateur ──► nginx (conteneur « portfolio »)
                  ├── /            site React (statique)
-                 ├── /api/*       ──► conteneur « api » (Node, sans dépendance)
-                 └── /uploads/*   ──► conteneur « api »
-                                        └── volume Docker « portfolio-data »
-                                              content.json, backups/, uploads/
+                 ├── /api/*       ──► conteneur « api » (Express 4, Node 20)
+                 └── /uploads/*   ──► conteneur « api » ── volume « portfolio-uploads »
+                                          │
+                                          ▼
+                                   conteneur « db » (PostgreSQL 16)
+                                   volume « portfolio-pgdata »
 ```
 
-- Le site charge son contenu depuis `/api/content`. Si l'API ne répond pas, il affiche la copie embarquée (`src/data/portfolio.json`).
-- Au **premier** démarrage, l'API copie `src/data/portfolio.json` dans le volume. Ensuite, **c'est l'admin qui fait foi** : modifier le JSON du dépôt n'a plus d'effet sur le site en production.
-- Chaque enregistrement garde l'ancienne version dans `backups/` (30 dernières). Un bouton de l'admin télécharge aussi une sauvegarde JSON.
-- Un seul compte : mot de passe stocké sous forme d'empreinte scrypt, session de 8 h dans un cookie `HttpOnly` + `SameSite=Strict`, 8 essais max par quart d'heure et par IP.
+- Code serveur dans `server/src/` : `routes/public.js` (contenu, contact), `routes/auth.js` (connexion, compte), `routes/admin.js` (CRUD générique, médias, messages, export/import), migrations SQL dans `db/migrations/`.
+- Au démarrage, l'API applique les migrations, puis remplit la base depuis `src/data/portfolio.json` **si elle est vide**, et crée le compte admin à partir de `ADMIN_EMAIL` / `ADMIN_PASSWORD` s'il n'existe aucun compte. Ensuite **c'est la base qui fait foi**.
+- Le site charge son contenu depuis `/api/content` (seuls les éléments publiés). Si l'API ne répond pas, il affiche la copie embarquée.
+- Sécurité : mot de passe bcrypt, session JWT de 8 h dans un cookie `HttpOnly` + `SameSite=Strict`, en-tête anti-CSRF sur les modifications, 8 essais de connexion max par quart d'heure, formulaire de contact limité à 5 envois par heure (+ champ piège anti-spam), validation zod de toutes les entrées, vérification du vrai type des fichiers envoyés.
 
 ### Mise en place sur le VPS (une seule fois)
 
 ```bash
-# 1. Générer l'empreinte du mot de passe et le secret de session
-npm run hash-password
-
-# 2. Copier les deux lignes affichées dans le fichier lu par docker compose
 sudo -u jenkins nano /var/lib/jenkins/portfolio/admin.env
-#   ADMIN_PASSWORD_HASH=scrypt:...
-#   SESSION_SECRET=...
+#   POSTGRES_PASSWORD=<mot de passe long et aléatoire>
+#   JWT_SECRET=<au moins 32 caractères aléatoires, ex. : openssl rand -hex 32>
+#   ADMIN_EMAIL=vous@exemple.fr
+#   ADMIN_PASSWORD=<mot de passe initial, 10 caractères minimum>
 sudo chmod 600 /var/lib/jenkins/portfolio/admin.env
 ```
 
-Jenkins refuse de déployer tant que ce fichier n'existe pas. Il ne le lit ni ne l'écrase jamais.
+Jenkins refuse de déployer si une de ces clés manque. `ADMIN_PASSWORD` ne sert qu'à la création du compte : changez-le ensuite depuis « Mon compte ». En cas d'oubli : `docker compose exec api npm run admin:password`.
 
-> ⚠️ Servez le site en **HTTPS** (Caddy, Traefik, Certbot…) avant d'utiliser l'admin : sinon le mot de passe circule en clair. Le cookie passe automatiquement en `Secure` quand le proxy transmet `X-Forwarded-Proto: https`.
+> ⚠️ Servez le site en **HTTPS** (Caddy, Traefik, Certbot…) avant d'utiliser l'admin. Le cookie passe automatiquement en `Secure` quand le proxy transmet `X-Forwarded-Proto: https`.
 
-### En local
+### En local (Windows, macOS ou Linux)
+
+Prérequis : Node 20+ et Docker Desktop.
 
 ```bash
-ADMIN_PASSWORD=dev npm run dev:api   # API sur :3001 (données dans server/data/)
+npm install                          # installe aussi les dépendances de server/
+npm run dev:db                       # PostgreSQL dans Docker sur :5432
+cp server/.env.example server/.env   # (Windows : copy server\.env.example server\.env)
+npm run dev:api                      # API sur :3001
 npm run dev                          # site sur :5173, /api est relayé vers :3001
-# puis http://localhost:5173/admin
+# puis http://localhost:5173/admin avec ADMIN_EMAIL / ADMIN_PASSWORD de server/.env
 ```
+
+Tests de l'API (base jetable dont le nom contient « test », à créer une fois avec `docker exec portfolio-db-dev createdb -U portfolio portfolio_test`) : `TEST_DATABASE_URL=postgres://portfolio:portfolio@localhost:5432/portfolio_test npm run test:api`.
 
 ---
 

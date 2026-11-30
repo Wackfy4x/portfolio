@@ -1,23 +1,27 @@
-# API du portfolio : contenu (JSON) + authentification admin + fichiers envoyés.
-# Construite depuis la racine du dépôt :  docker build -f server/Dockerfile .
+# API Express du portfolio. Construite depuis la racine du dépôt :
+#   docker build -f server/Dockerfile .
 FROM node:20-alpine
 
 ENV NODE_ENV=production \
     PORT=3001 \
-    DATA_DIR=/data \
+    UPLOADS_DIR=/data/uploads \
     SEED_FILE=/app/seed/portfolio.json
 
-WORKDIR /app
-COPY server/ ./server/
-# Contenu initial, copié dans le volume au tout premier démarrage seulement
-COPY src/data/portfolio.json ./seed/portfolio.json
+WORKDIR /app/server
+COPY server/package.json server/package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
 
-RUN mkdir -p /data && chown node:node /data
+COPY server/src ./src
+COPY server/scripts ./scripts
+# Contenu importé dans la base au tout premier démarrage seulement
+COPY src/data/portfolio.json /app/seed/portfolio.json
+
+RUN mkdir -p /data/uploads && chown -R node:node /data
 USER node
 VOLUME ["/data"]
 
 EXPOSE 3001
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s \
+HEALTHCHECK --interval=30s --timeout=3s --start-period=20s \
   CMD wget -qO- http://localhost:3001/api/health >/dev/null || exit 1
 
-CMD ["node", "server/index.js"]
+CMD ["node", "src/index.js"]

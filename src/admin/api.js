@@ -1,39 +1,39 @@
-const HEADERS = { 'Content-Type': 'application/json', 'X-Requested-With': 'portfolio-admin' };
+/** Client de l'API d'administration */
+const HEADERS = { 'X-Requested-With': 'portfolio-admin' };
 
-async function call(method, url, body) {
+export class ApiError extends Error {
+  constructor(status, message, fields) { super(message); this.status = status; this.fields = fields; }
+}
+
+/* Une session expirée renvoie partout vers l'écran de connexion */
+export const onUnauthorized = { handler: null };
+
+export async function request(method, url, body, { raw = false } = {}) {
+  const isForm = body instanceof FormData;
   const res = await fetch(url, {
     method,
-    headers: HEADERS,
     credentials: 'same-origin',
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: { ...HEADERS, ...(body && !isForm ? { 'Content-Type': 'application/json' } : {}) },
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
+  if (raw && res.ok) return res;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data.error || `Erreur ${res.status}`);
-    err.status = res.status;
-    throw err;
+    if (res.status === 401 && !url.includes('/auth/login') && !url.includes('/auth/password')) onUnauthorized.handler?.();
+    throw new ApiError(res.status, data.error || `Erreur ${res.status}`, data.fields);
   }
   return data;
 }
 
 export const api = {
-  session: () => call('GET', '/api/session'),
-  login: password => call('POST', '/api/login', { password }),
-  logout: () => call('POST', '/api/logout'),
-  load: async () => {
-    const res = await fetch('/api/content', { cache: 'no-store' });
-    if (!res.ok) throw new Error('Impossible de charger le contenu');
-    return res.json();
-  },
-  save: content => call('PUT', '/api/content', content),
-  upload: async file => {
-    const data = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(new Error('Lecture du fichier impossible'));
-      reader.readAsDataURL(file);
-    });
-    const { url } = await call('POST', '/api/upload', { name: file.name, data });
-    return url;
+  get: url => request('GET', url),
+  post: (url, body) => request('POST', url, body),
+  put: (url, body) => request('PUT', url, body),
+  patch: (url, body) => request('PATCH', url, body),
+  del: url => request('DELETE', url),
+  upload: files => {
+    const fd = new FormData();
+    for (const f of files) fd.append('files', f);
+    return request('POST', '/api/admin/media', fd);
   },
 };

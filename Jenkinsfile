@@ -43,6 +43,26 @@ pipeline {
             }
         }
 
+        stage('API tests') {
+            // Tests de l'API contre une vraie base PostgreSQL jetable
+            steps {
+                sh '''
+                    set -e
+                    NET="pf-test-$BUILD_NUMBER"
+                    DB="pf-test-db-$BUILD_NUMBER"
+                    cleanup() { docker rm -f "$DB" >/dev/null 2>&1 || true; docker network rm "$NET" >/dev/null 2>&1 || true; }
+                    trap cleanup EXIT
+                    docker network create "$NET" >/dev/null
+                    docker run -d --name "$DB" --network "$NET" \
+                        -e POSTGRES_PASSWORD=test -e POSTGRES_DB=portfolio_test postgres:16-alpine >/dev/null
+                    for i in $(seq 1 30); do docker exec "$DB" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 1; done
+                    docker run --rm --network "$NET" -v "$PWD":/repo -w /repo/server \
+                        -e TEST_DATABASE_URL="postgres://postgres:test@$DB:5432/portfolio_test" \
+                        node:20-alpine sh -c "npm ci --no-audit --no-fund && npm test"
+                '''
+            }
+        }
+
         stage('Build images') {
             steps {
                 sh 'docker build -t "$IMAGE_NAME:$IMAGE_TAG" -t "$IMAGE_NAME:latest" .'
@@ -60,9 +80,12 @@ pipeline {
                     # (voir README, « Espace admin »). Jenkins ne les lit ni ne les écrase.
                     if [ ! -f "$DEPLOY_PATH/admin.env" ]; then
                         echo "ERREUR : $DEPLOY_PATH/admin.env est introuvable."
-                        echo "Créez-le avec ADMIN_PASSWORD_HASH et SESSION_SECRET (npm run hash-password)."
+                        echo "Créez-le avec POSTGRES_PASSWORD, JWT_SECRET, ADMIN_EMAIL et ADMIN_PASSWORD (voir README)."
                         exit 1
                     fi
+                    for key in POSTGRES_PASSWORD JWT_SECRET; do
+                        grep -q "^$key=." "$DEPLOY_PATH/admin.env" || { echo "ERREUR : $key manquant dans admin.env"; exit 1; }
+                    done
 
                     cp docker-compose.yml "$DEPLOY_PATH/docker-compose.yml"
                     printf 'IMAGE_TAG=%s\\nHOST_PORT=%s\\n' "$IMAGE_TAG" "$HOST_PORT" > "$DEPLOY_PATH/.env"
@@ -77,7 +100,11 @@ pipeline {
         stage('Smoke test') {
             steps {
                 sh '''
-                    sleep 5
+                    # L'API attend la base puis applique les migrations
+                    for i in $(seq 1 30); do
+                        curl -fsS "http://localhost:$HOST_PORT/api/health" > /dev/null && break
+                        sleep 2
+                    done
                     curl -fsS "http://localhost:$HOST_PORT" > /dev/null
                     curl -fsS "http://localhost:$HOST_PORT/api/health" > /dev/null
                     curl -fsS "http://localhost:$HOST_PORT/api/content" > /dev/null

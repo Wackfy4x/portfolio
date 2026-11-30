@@ -4,7 +4,8 @@
 # Jenkinsfile).
 #
 # admin.env (à créer une fois sur le serveur, à côté de ce fichier, jamais
-# commité) contient ADMIN_PASSWORD_HASH et SESSION_SECRET — voir le README.
+# commité) contient POSTGRES_PASSWORD, JWT_SECRET, ADMIN_EMAIL et
+# ADMIN_PASSWORD — voir le README.
 services:
   portfolio:
     image: portfolio-v3:${IMAGE_TAG:-latest}
@@ -21,9 +22,35 @@ services:
     restart: unless-stopped
     env_file:
       - admin.env
+    environment:
+      PGHOST: db
+      PGUSER: portfolio
+      PGDATABASE: portfolio
+    depends_on:
+      db:
+        condition: service_healthy
     volumes:
-      # Contenu modifié depuis /admin + images envoyées : survit aux déploiements
-      - portfolio-data:/data
+      # Fichiers de la médiathèque : survivent aux déploiements
+      - portfolio-uploads:/data/uploads
+
+  db:
+    image: postgres:16-alpine
+    container_name: portfolio-db
+    restart: unless-stopped
+    env_file:
+      - admin.env
+    environment:
+      POSTGRES_DB: portfolio
+      POSTGRES_USER: portfolio
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - portfolio-pgdata:/var/lib/postgresql/data
+    # Aucun port publié : la base n'est joignable que par l'API
 
 volumes:
-  portfolio-data:
+  portfolio-pgdata:
+  portfolio-uploads:

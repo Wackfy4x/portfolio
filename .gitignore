@@ -3,3 +3,5 @@ server/data
 admin.env
 .env
 *.log
+server/.env
+server/node_modules

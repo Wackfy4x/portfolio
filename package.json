@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:api": "node --watch server/index.js",
+    "dev:db": "docker compose -f docker-compose.dev.yml up -d",
+    "dev:api": "npm --prefix server run dev",
     "build": "vite build",
     "preview": "vite preview",
-    "start:api": "node server/index.js",
-    "hash-password": "node server/hash-password.js"
+    "test:api": "npm --prefix server test",
+    "postinstall": "npm --prefix server install"
   },
   "dependencies": {
     "react": "^18.3.1",
