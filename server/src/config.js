@@ -1,9 +1,18 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
+import fs from 'node:fs';
+import { parseEnv } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const isProd = process.env.NODE_ENV === 'production';
+
+/* En développement, server/.env fait foi : ses valeurs remplacent les variables
+   déjà définies dans le système (ex. un ADMIN_PASSWORD resté dans Windows). */
+const envFile = path.join(root, '.env');
+if (!isProd && !process.env.TEST_DATABASE_URL && fs.existsSync(envFile)) {
+  Object.assign(process.env, parseEnv(fs.readFileSync(envFile, 'utf8').replace(/^\uFEFF/, '')));
+}
 
 function jwtSecret() {
   const s = process.env.JWT_SECRET;
