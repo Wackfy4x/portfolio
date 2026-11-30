@@ -66,11 +66,18 @@ export function requireAdminUi(req, res, next) {
 
 /** Premier démarrage : crée le compte admin depuis ADMIN_EMAIL / ADMIN_PASSWORD */
 export async function ensureAdmin() {
-  const { rows } = await query('SELECT count(*)::int AS n FROM admin_users');
-  if (rows[0].n > 0) return;
   const { email, password } = config.initialAdmin;
+  const { rows } = await query('SELECT email FROM admin_users ORDER BY id');
+  if (rows.length) {
+    console.log(`[api] Compte administrateur : ${rows.map(r => r.email).join(', ')}`);
+    if (email && !rows.some(r => r.email === email.trim().toLowerCase())) {
+      console.warn(`[api] ADMIN_EMAIL (${email}) ne correspond à aucun compte existant : ADMIN_EMAIL/ADMIN_PASSWORD ne servent qu'à la première création.`);
+      console.warn('[api]   Pour appliquer les valeurs du .env : npm run admin:password');
+    }
+    return;
+  }
   if (!email || !password) {
-    console.warn('[api] Aucun administrateur : définissez ADMIN_EMAIL et ADMIN_PASSWORD puis redémarrez.');
+    console.error('\n[api] ⚠ Aucun administrateur : définissez ADMIN_EMAIL et ADMIN_PASSWORD puis redémarrez l\'API.\n');
     return;
   }
   const problem = passwordProblem(password);

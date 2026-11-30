@@ -94,7 +94,7 @@ sudo -u jenkins nano /var/lib/jenkins/portfolio/admin.env
 sudo chmod 600 /var/lib/jenkins/portfolio/admin.env
 ```
 
-Jenkins refuse de déployer si une de ces clés manque. `ADMIN_PASSWORD` ne sert qu'à la création du compte : changez-le ensuite depuis « Mon compte ». En cas d'oubli : `docker compose exec api npm run admin:password`.
+Jenkins refuse de déployer si une de ces clés manque. `ADMIN_PASSWORD` ne sert qu'à la création du compte : changez-le ensuite depuis « Mon compte ». En cas d'oubli : `docker compose exec api npm run admin:password -- vous@exemple.fr`. En local, `npm --prefix server run admin:password` applique directement `ADMIN_EMAIL` / `ADMIN_PASSWORD` de `server/.env`.
 
 > ⚠️ Servez le site en **HTTPS** (Caddy, Traefik, Certbot…) avant d'utiliser l'admin. Le cookie passe automatiquement en `Secure` quand le proxy transmet `X-Forwarded-Proto: https`.
 
