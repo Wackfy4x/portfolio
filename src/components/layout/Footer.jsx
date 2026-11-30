@@ -1,6 +1,7 @@
-import data from '../../data/portfolio.json';
+import { useContent, splitName } from '../../content/ContentContext.jsx';
 import { SocialLinks, RollText, LocalTime } from '../ui/index.jsx';
 import { useReveal } from '../../hooks/useReveal.js';
+import SectionLink from './SectionLink.jsx';
 
 const NAV = [
   { href: '#about',          label: 'À propos' },
@@ -14,9 +15,10 @@ const NAV = [
 ];
 
 export default function Footer() {
+  const data = useContent();
   const { profile, footer } = data;
   const markRef = useReveal();
-  const [first, second] = profile.name.split(' ').slice(2);
+  const { first, second } = splitName(profile.name);
   const letters = `${first} ${second}`.split('');
 
   return (
@@ -25,7 +27,7 @@ export default function Footer() {
         <div className="footer__top">
           <nav className="footer__nav" aria-label="Pied de page">
             {NAV.map(({ href, label }) => (
-              <a key={href} href={href}><RollText>{label}</RollText></a>
+              <SectionLink key={href} href={href}><RollText>{label}</RollText></SectionLink>
             ))}
           </nav>
           <SocialLinks social={profile.social} className="footer__social" />
@@ -40,7 +42,7 @@ export default function Footer() {
         <div className="footer__bottom">
           <span>© {footer.copyright} {profile.name}</span>
           <span>{profile.location} — <LocalTime /></span>
-          <a href="#hero" className="footer__top-link"><RollText>Retour en haut ↑</RollText></a>
+          <SectionLink href="#hero" className="footer__top-link"><RollText>Retour en haut ↑</RollText></SectionLink>
         </div>
       </div>
 

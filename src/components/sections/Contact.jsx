@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import data from '../../data/portfolio.json';
+import { useContent } from '../../content/ContentContext.jsx';
 import { SplitText, SocialLinks, RollText } from '../ui/index.jsx';
 import { Icon } from '../ui/Icons.jsx';
 import { useReveal } from '../../hooks/useReveal.js';
 import { useMagnetic } from '../../hooks/useMotion.js';
 
 export default function Contact() {
+  const data = useContent();
   const { profile, contact } = data;
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
   const [copied, setCopied] = useState(false);

@@ -22,6 +22,7 @@ pipeline {
 
     environment {
         IMAGE_NAME  = 'portfolio-v3'
+        API_IMAGE   = 'portfolio-v3-api'
         DEPLOY_PATH = '/var/lib/jenkins/portfolio' // where docker-compose.yml/.env live — inside
                                                     // Jenkins' own home, so it's always writable
         HOST_PORT   = '80'                         // port nginx is published on
@@ -42,9 +43,10 @@ pipeline {
             }
         }
 
-        stage('Build image') {
+        stage('Build images') {
             steps {
                 sh 'docker build -t "$IMAGE_NAME:$IMAGE_TAG" -t "$IMAGE_NAME:latest" .'
+                sh 'docker build -f server/Dockerfile -t "$API_IMAGE:$IMAGE_TAG" -t "$API_IMAGE:latest" .'
             }
         }
 
@@ -53,6 +55,15 @@ pipeline {
                 sh '''
                     set -e
                     mkdir -p "$DEPLOY_PATH"
+
+                    # Secrets de l'admin : créés une seule fois à la main sur le VPS
+                    # (voir README, « Espace admin »). Jenkins ne les lit ni ne les écrase.
+                    if [ ! -f "$DEPLOY_PATH/admin.env" ]; then
+                        echo "ERREUR : $DEPLOY_PATH/admin.env est introuvable."
+                        echo "Créez-le avec ADMIN_PASSWORD_HASH et SESSION_SECRET (npm run hash-password)."
+                        exit 1
+                    fi
+
                     cp docker-compose.yml "$DEPLOY_PATH/docker-compose.yml"
                     printf 'IMAGE_TAG=%s\\nHOST_PORT=%s\\n' "$IMAGE_TAG" "$HOST_PORT" > "$DEPLOY_PATH/.env"
 
@@ -68,6 +79,8 @@ pipeline {
                 sh '''
                     sleep 5
                     curl -fsS "http://localhost:$HOST_PORT" > /dev/null
+                    curl -fsS "http://localhost:$HOST_PORT/api/health" > /dev/null
+                    curl -fsS "http://localhost:$HOST_PORT/api/content" > /dev/null
                 '''
             }
         }

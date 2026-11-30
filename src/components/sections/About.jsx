@@ -1,9 +1,8 @@
-import data from '../../data/portfolio.json';
+import { useContent, profilePhoto } from '../../content/ContentContext.jsx';
 import { SectionHeader, CircleText } from '../ui/index.jsx';
 import { Icon } from '../ui/Icons.jsx';
 import { useReveal } from '../../hooks/useReveal.js';
 import { useScrollFrame, clamp } from '../../hooks/useMotion.js';
-import profilep from '../../assets/profile.png';
 
 /* Words light up one by one as the paragraph travels up the viewport */
 function ScrubText({ text }) {
@@ -28,6 +27,7 @@ function ScrubText({ text }) {
 }
 
 export default function About() {
+  const data = useContent();
   const { profile, about } = data;
   const photoRef = useReveal();
   const detailsRef = useReveal();
@@ -47,7 +47,7 @@ export default function About() {
         <div className="about__inner">
           <div ref={photoRef} className="about__photo-col reveal">
             <div ref={parallaxRef} className="about__photo-frame">
-              <img src={profilep} alt={profile.name} className="about__photo" />
+              <img src={profilePhoto(profile)} alt={profile.name} className="about__photo" />
             </div>
             <span className="about__sticker">
               <Icon name="mapPin" size={13} /> {profile.location}

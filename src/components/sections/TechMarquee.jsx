@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import data from '../../data/portfolio.json';
+import { useContent } from '../../content/ContentContext.jsx';
 import { prefersReducedMotion } from '../../hooks/useMotion.js';
 
 /* Four-point spark used as a separator — drawn here rather than an emoji */
@@ -70,6 +70,7 @@ function Band({ items, direction = 1, className }) {
 }
 
 export default function TechMarquee() {
+  const data = useContent();
   const names = data.skills.map(s => s.name);
   const half = Math.ceil(names.length / 2);
 

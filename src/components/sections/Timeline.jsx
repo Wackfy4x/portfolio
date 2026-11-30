@@ -1,5 +1,7 @@
 import { Fragment } from 'react';
-import data from '../../data/portfolio.json';
+import { Link } from 'react-router-dom';
+import { useContent, experienceSlug } from '../../content/ContentContext.jsx';
+import CompanyLogo from '../ui/CompanyLogo.jsx';
 import { SectionHeader, TagList, CircleText } from '../ui/index.jsx';
 import { Icon } from '../ui/Icons.jsx';
 import { useReveal } from '../../hooks/useReveal.js';
@@ -38,10 +40,19 @@ function ExperienceCard({ exp, index, total }) {
         </div>
         <div className="xp-card__main">
           <h3 className="xp-card__title">{exp.title}</h3>
-          <p className="xp-card__company">{exp.company}</p>
+          <div className="xp-card__company-row">
+            <CompanyLogo exp={exp} size={44} />
+            <div>
+              <p className="xp-card__company">{exp.company}</p>
+              {exp.companyInfo?.sector && <p className="xp-card__sector">{exp.companyInfo.sector}</p>}
+            </div>
+          </div>
           {exp.phases?.length > 0 && <Phases phases={exp.phases} />}
           <p className="xp-card__desc">{exp.description}</p>
           <TagList tags={exp.tags} />
+          <Link to={`/experiences/${experienceSlug(exp)}`} className="xp-card__more">
+            Missions & entreprise <Icon name="arrowUpRight" size={16} />
+          </Link>
         </div>
       </div>
     </article>
@@ -49,6 +60,7 @@ function ExperienceCard({ exp, index, total }) {
 }
 
 export function Experience() {
+  const data = useContent();
   const { experiences } = data;
 
   /* Each card shrinks and fades back as the next one slides over it */
@@ -124,8 +136,17 @@ export function Experience() {
           font-family: var(--font-mono); font-size: 12px; opacity: 0.7;
         }
         .xp-card__title { font-size: clamp(28px, 3.4vw, 46px); font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+        .xp-card__company-row { display: flex; align-items: center; gap: 14px; margin: 14px 0 22px; }
+        .xp-card__sector { font-family: var(--font-mono); font-size: 12px; opacity: 0.7; margin-top: 4px; }
+        .xp-card__more {
+          display: inline-flex; align-items: center; gap: 8px; margin-top: 22px;
+          padding: 10px 18px; border-radius: 999px; border: 1px solid currentColor;
+          font-size: 14px; font-weight: 600;
+          transition: background var(--transition), color var(--transition);
+        }
+        .xp-card__more:hover { background: var(--text-primary); color: #fff; border-color: var(--text-primary); }
+        .xp-card--current .xp-card__more:hover { background: #fff; color: var(--accent); border-color: #fff; }
         .xp-card__company {
-          margin: 10px 0 22px;
           font-family: var(--font-serif); font-style: italic; font-size: clamp(22px, 2.2vw, 30px);
           color: var(--accent); line-height: 1.1;
         }
@@ -193,6 +214,7 @@ function EduCard({ f, index }) {
 }
 
 export function Formations() {
+  const data = useContent();
   const { formations, education } = data;
   const linkRef = useReveal();
 
@@ -304,6 +326,7 @@ function HackathonCard({ h, index }) {
 }
 
 export function Hackathons() {
+  const data = useContent();
   const { hackathons } = data;
   const gridRef = useReveal();
   if (!hackathons?.length) return null;

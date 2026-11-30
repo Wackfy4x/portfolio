@@ -1,4 +1,4 @@
-import data from '../../data/portfolio.json';
+import { useContent } from '../../content/ContentContext.jsx';
 import { SectionHeader } from '../ui/index.jsx';
 import { Icon } from '../ui/Icons.jsx';
 import { useReveal } from '../../hooks/useReveal.js';
@@ -23,6 +23,7 @@ function CertRow({ cert, index }) {
 }
 
 export default function Certifications() {
+  const data = useContent();
   const { certifications } = data;
   const listRef = useReveal();
   return (

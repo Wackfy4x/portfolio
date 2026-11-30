@@ -5,3 +5,6 @@ dist
 .vscode
 *.log
 npm-debug.log*
+server/data
+admin.env
+.env

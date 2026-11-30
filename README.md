@@ -1,6 +1,6 @@
 # Portfolio — React + Vite
 
-Portfolio personnel développé avec React 18 et Vite. Toutes les données sont centralisées dans un seul fichier JSON.
+Portfolio personnel développé avec React 18 et Vite, avec une page dédiée par projet et par expérience, et un **espace d'administration privé (`/admin`)** pour modifier tout le contenu du site sans toucher au code.
 
 ---
 
@@ -61,9 +61,56 @@ portfolio/
 
 ---
 
+## 🔐 Espace admin (`/admin`)
+
+L'admin permet de modifier **tout** le contenu : photo, profil, statut de recherche d'emploi et poste recherché, expériences (avec fiche entreprise : logo, secteur, taille, site, présentation, missions, réalisations), projets (page détaillée, captures, fonctionnalités, défis, résultats), formations, certifications, hackathons, compétences, langues…
+
+### Comment ça marche
+
+```
+Navigateur ──► nginx (conteneur « portfolio »)
+                 ├── /            site React (statique)
+                 ├── /api/*       ──► conteneur « api » (Node, sans dépendance)
+                 └── /uploads/*   ──► conteneur « api »
+                                        └── volume Docker « portfolio-data »
+                                              content.json, backups/, uploads/
+```
+
+- Le site charge son contenu depuis `/api/content`. Si l'API ne répond pas, il affiche la copie embarquée (`src/data/portfolio.json`).
+- Au **premier** démarrage, l'API copie `src/data/portfolio.json` dans le volume. Ensuite, **c'est l'admin qui fait foi** : modifier le JSON du dépôt n'a plus d'effet sur le site en production.
+- Chaque enregistrement garde l'ancienne version dans `backups/` (30 dernières). Un bouton de l'admin télécharge aussi une sauvegarde JSON.
+- Un seul compte : mot de passe stocké sous forme d'empreinte scrypt, session de 8 h dans un cookie `HttpOnly` + `SameSite=Strict`, 8 essais max par quart d'heure et par IP.
+
+### Mise en place sur le VPS (une seule fois)
+
+```bash
+# 1. Générer l'empreinte du mot de passe et le secret de session
+npm run hash-password
+
+# 2. Copier les deux lignes affichées dans le fichier lu par docker compose
+sudo -u jenkins nano /var/lib/jenkins/portfolio/admin.env
+#   ADMIN_PASSWORD_HASH=scrypt:...
+#   SESSION_SECRET=...
+sudo chmod 600 /var/lib/jenkins/portfolio/admin.env
+```
+
+Jenkins refuse de déployer tant que ce fichier n'existe pas. Il ne le lit ni ne l'écrase jamais.
+
+> ⚠️ Servez le site en **HTTPS** (Caddy, Traefik, Certbot…) avant d'utiliser l'admin : sinon le mot de passe circule en clair. Le cookie passe automatiquement en `Secure` quand le proxy transmet `X-Forwarded-Proto: https`.
+
+### En local
+
+```bash
+ADMIN_PASSWORD=dev npm run dev:api   # API sur :3001 (données dans server/data/)
+npm run dev                          # site sur :5173, /api est relayé vers :3001
+# puis http://localhost:5173/admin
+```
+
+---
+
 ## ✏️ Personnaliser votre portfolio
 
-**Tout se passe dans `src/data/portfolio.json`.**
+**En production, utilisez `/admin`.** Le fichier `src/data/portfolio.json` sert de contenu initial et de secours.
 
 ### Profil & coordonnées
 ```json
