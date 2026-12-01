@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import data from '../../data/portfolio.json';
+import { useContent } from '../../content/ContentContext.jsx';
 import { SplitText, SocialLinks, RollText } from '../ui/index.jsx';
 import { Icon } from '../ui/Icons.jsx';
 import { useReveal } from '../../hooks/useReveal.js';
 import { useMagnetic } from '../../hooks/useMotion.js';
 
 export default function Contact() {
+  const data = useContent();
   const { profile, contact } = data;
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', website: '' });
+  const [sending, setSending] = useState({ state: 'idle', text: '' });
   const [copied, setCopied] = useState(false);
   const bubbleRef = useMagnetic(0.4);
   const infoRef = useReveal();
@@ -15,13 +17,35 @@ export default function Contact() {
 
   const handleChange = e => setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
 
-  /* No backend: the form hands a pre-filled draft to the visitor's mail app */
-  const handleSubmit = e => {
-    e.preventDefault();
+  /* Pre-filled draft in the visitor's mail app — used if the API is unreachable */
+  const openMailDraft = () => {
     const subject = form.subject || `Contact depuis le portfolio — ${form.name}`;
     const body = `${form.message}\n\n${form.name}${form.email ? ` (${form.email})` : ''}`;
     window.location.href =
       `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  /* The message is stored by the API and shows up in the admin inbox */
+  const handleSubmit = async e => {
+    e.preventDefault();
+    setSending({ state: 'sending', text: '' });
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setSending({ state: 'sent', text: 'Merci ! Votre message a bien été envoyé, je vous réponds rapidement.' });
+        setForm({ name: '', email: '', subject: '', message: '', website: '' });
+      } else if (res.status === 400 || res.status === 429) {
+        setSending({ state: 'error', text: data.error || 'Message refusé.' });
+      } else {
+        throw new Error(String(res.status));
+      }
+    } catch {
+      setSending({ state: 'idle', text: '' });
+      openMailDraft();
+    }
   };
 
   const copyEmail = async () => {
@@ -75,7 +99,7 @@ export default function Contact() {
               <div className="form-group">
                 <label className="form-label" htmlFor="email">Email</label>
                 <input id="email" name="email" type="email" className="form-input" value={form.email}
-                  onChange={handleChange} placeholder="jean@exemple.fr" autoComplete="email" />
+                  onChange={handleChange} placeholder="jean@exemple.fr" autoComplete="email" required />
               </div>
             </div>
             <div className="form-group">
@@ -88,10 +112,16 @@ export default function Contact() {
               <textarea id="message" name="message" className="form-textarea" value={form.message}
                 onChange={handleChange} placeholder="Quelques mots sur votre besoin" required />
             </div>
-            <button type="submit" className="btn btn-primary contact__submit">
-              <RollText>Envoyer le message</RollText>
+            {/* Champ piège : invisible pour les humains, rempli par les robots */}
+            <input name="website" value={form.website} onChange={handleChange} tabIndex={-1} autoComplete="off"
+              aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1 }} />
+            <button type="submit" className="btn btn-primary contact__submit" disabled={sending.state === 'sending'}>
+              <RollText>{sending.state === 'sending' ? 'Envoi…' : 'Envoyer le message'}</RollText>
               <Icon name="send" size={15} className="btn__arrow" />
             </button>
+            {sending.text && (
+              <p className={`contact__feedback contact__feedback--${sending.state}`} role="status">{sending.text}</p>
+            )}
           </form>
         </div>
       </div>
@@ -132,6 +162,10 @@ export default function Contact() {
         .contact__email-hint { font-family: var(--font-mono); font-size: 12px; color: var(--accent-soft); }
 
         .contact__items { margin-bottom: 36px; }
+        .contact__form { position: relative; }
+        .contact__feedback { margin-top: 14px; font-size: 15px; line-height: 1.5; }
+        .contact__feedback--sent { color: #4ade80; }
+        .contact__feedback--error { color: #fca5a5; }
         .contact__items li {
           display: flex; justify-content: space-between; gap: 16px;
           padding: 14px 0; border-bottom: 1px solid var(--ink-line); font-size: 15px;

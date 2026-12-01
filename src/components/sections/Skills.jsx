@@ -1,4 +1,4 @@
-import data from '../../data/portfolio.json';
+import { useContent } from '../../content/ContentContext.jsx';
 import { SectionHeader } from '../ui/index.jsx';
 import { TechIcon } from '../ui/Icons.jsx';
 import { useReveal } from '../../hooks/useReveal.js';
@@ -25,6 +25,7 @@ function SkillRow({ category, skills, index }) {
 }
 
 export default function Skills() {
+  const data = useContent();
   const { skills } = data;
   const categories = [...new Set(skills.map(s => s.category))];
 

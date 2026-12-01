@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import data from '../../data/portfolio.json';
+import { Link } from 'react-router-dom';
+import { useContent, projectSlug } from '../../content/ContentContext.jsx';
 import { SectionHeader } from '../ui/index.jsx';
 import { Icon } from '../ui/Icons.jsx';
 import { useReveal } from '../../hooks/useReveal.js';
 import { hasFinePointer, prefersReducedMotion } from '../../hooks/useMotion.js';
-import ProjectModal from './ProjectModal.jsx';
 import ProjectCover from './ProjectCover.jsx';
 
 /**
@@ -64,9 +64,9 @@ function HoverPreview({ projects, active, listRef }) {
 }
 
 export default function Projects() {
+  const data = useContent();
   const { projects } = data;
   const [active, setActive] = useState(-1);
-  const [open, setOpen] = useState(null);
   const listRef = useRef(null);
   const revealRef = useReveal();
 
@@ -79,32 +79,28 @@ export default function Projects() {
           index="03"
           label="Projets"
           title="Ce que j'ai *construit.*"
-          subtitle="Hackathons, projets d'équipe et missions en entreprise. Cliquez sur un projet pour le détail."
+          subtitle="Hackathons, projets d'équipe et missions en entreprise. Cliquez sur un projet pour découvrir sa page détaillée."
         />
 
         <ol ref={setRefs} className="plist reveal-stagger" onPointerLeave={() => setActive(-1)}>
           {projects.map((p, i) => (
             <li key={p.id} style={{ '--i': i }}>
-              <button
+              <Link
+                to={`/projets/${projectSlug(p)}`}
                 className="prow"
-                onClick={() => setOpen({ project: p, index: i })}
                 onPointerEnter={e => e.pointerType === 'mouse' && setActive(i)}
               >
                 <span className="prow__num">{String(i + 1).padStart(2, '0')}</span>
                 <span className="prow__title">{p.title}</span>
                 <span className="prow__tags">{p.tags.slice(0, 3).join(' · ')}</span>
                 <span className="prow__arrow"><Icon name="arrowUpRight" size={22} /></span>
-              </button>
+              </Link>
             </li>
           ))}
         </ol>
       </div>
 
       <HoverPreview projects={projects} active={active} listRef={listRef} />
-
-      {open && (
-        <ProjectModal project={open.project} index={open.index} onClose={() => setOpen(null)} />
-      )}
 
       <style>{`
         .plist { border-top: 1px solid var(--text-primary); }

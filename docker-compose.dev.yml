@@ -1,0 +1,17 @@
+# Base PostgreSQL pour le développement local (npm run dev:db).
+# Port 5433 sur la machine pour ne pas entrer en conflit avec un PostgreSQL déjà installé (5432).
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: portfolio-db-dev
+    environment:
+      POSTGRES_DB: portfolio
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: portfolio
+    ports:
+      - "5433:5432"
+    volumes:
+      - portfolio-db-dev:/var/lib/postgresql/data
+
+volumes:
+  portfolio-db-dev:

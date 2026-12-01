@@ -1,20 +1,21 @@
 import { useState, useEffect } from 'react';
-import data from '../../data/portfolio.json';
+import { useContent, splitName, profilePhoto } from '../../content/ContentContext.jsx';
 import { MagneticButton, CircleText, LocalTime, SplitText } from '../ui/index.jsx';
 import { Icon } from '../ui/Icons.jsx';
 import { useRevealOnce } from '../../hooks/useReveal.js';
 import { useScrollFrame, clamp } from '../../hooks/useMotion.js';
-import photo from '../../assets/profile.png';
 
-const ROLES = ['applications web', 'agents IA', 'pipelines data', 'APIs robustes', 'apps mobiles'];
+const DEFAULT_ROLES = ['applications web', 'agents IA', 'pipelines data', 'APIs robustes', 'apps mobiles'];
 
 /* Words flip vertically one after another, like a split-flap board */
-function RoleRoller() {
+function RoleRoller({ roles }) {
+  const ROLES = roles?.length ? roles : DEFAULT_ROLES;
+  const longest = ROLES.reduce((a, b) => (b.length > a.length ? b : a), '');
   const [index, setIndex] = useState(0);
   useEffect(() => {
     const id = setInterval(() => setIndex(i => (i + 1) % ROLES.length), 2400);
     return () => clearInterval(id);
-  }, []);
+  }, [ROLES.length]);
 
   return (
     <span className="roller" aria-live="polite">
@@ -28,7 +29,7 @@ function RoleRoller() {
         );
       })}
       {/* Keeps the box as wide as the longest label so the line never jumps */}
-      <span className="roller__sizer" aria-hidden="true">applications web</span>
+      <span className="roller__sizer" aria-hidden="true">{longest}</span>
     </span>
   );
 }
@@ -57,10 +58,10 @@ function CountUp({ value }) {
 }
 
 export default function Hero() {
+  const data = useContent();
   const { profile, hero } = data;
-  const words = profile.name.split(' ');
-  const surname = words.slice(0, 2).join(' ');
-  const [first, second] = words.slice(2);
+  const { surname, first, second } = splitName(profile.name);
+  const photo = profilePhoto(profile);
 
   /* Scroll-linked: the two name lines drift apart, the photo grows */
   const ref = useScrollFrame((el, vh) => {
@@ -79,7 +80,10 @@ export default function Hero() {
           <p className="hero__meta hero-in" style={{ '--d': '0.1s' }}>
             <span className="hero__status">
               <span className="hero__status-dot" />
-              {profile.available ? 'Ouvert aux opportunités' : 'En poste'}
+              {profile.statusLabel || (profile.available ? 'Ouvert aux opportunités' : 'En poste')}
+              {profile.available && profile.seekingRole && (
+                <span className="hero__seeking">{profile.seekingRole}</span>
+              )}
             </span>
           </p>
           <p className="hero__meta hero-in" style={{ '--d': '0.2s' }}>
@@ -103,7 +107,7 @@ export default function Hero() {
         <div className="hero__bottom">
           <p className="hero__pitch hero-in" style={{ '--d': '0.7s' }}>
             {profile.title.split(' ')[0]} <strong>{profile.title.split(' ').slice(1).join(' ')}</strong>,
-            je conçois et je livre des <RoleRoller />
+            je conçois et je livre des <RoleRoller roles={hero.roles} />
           </p>
 
           <div className="hero__actions hero-in" style={{ '--d': '0.85s' }}>
@@ -170,6 +174,8 @@ export default function Hero() {
           padding: 8px 14px; border-radius: 999px;
           background: var(--accent-bg); color: var(--accent-dim);
         }
+        .hero__seeking { padding-left: 10px; border-left: 1px solid currentColor; opacity: 0.85; }
+        @media (max-width: 700px) { .hero__seeking { display: none; } }
         .hero__status-dot {
           width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
           animation: pulse-ring 2s ease-out infinite;

@@ -389,3 +389,12 @@ button:hover .roll__inner,
   }
   .section-header__line { transform: none !important; }
 }
+
+/* Logo d'entreprise (aussi utilisé dans la timeline) */
+.company-logo {
+  flex-shrink: 0; display: grid; place-items: center; overflow: hidden;
+  border-radius: 22%; background: #fff; border: 1px solid var(--border);
+  font-weight: 800; letter-spacing: -0.04em; color: var(--accent);
+}
+.company-logo img { width: 100%; height: 100%; object-fit: contain; padding: 12%; }
+

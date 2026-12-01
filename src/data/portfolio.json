@@ -8,9 +8,10 @@
     "location": "Limoges, France",
     "mobility": "Mobilité partout en France",
     "available": true,
+    "statusLabel": "",
     "seekingRole": "Stage dès Avril ou Alternance pour Septembre 2026",
     "avatar": "",
-    "photo": "../../assets/profile.png",
+    "photo": "",
     "cvLink": "#",
     "social": {
       "github": "https://github.com/wackfy4x",
@@ -35,6 +36,13 @@
         "value": "2",
         "label": "Hackathons lauréat"
       }
+    ],
+    "roles": [
+      "applications web",
+      "agents IA",
+      "pipelines data",
+      "APIs robustes",
+      "apps mobiles"
     ]
   },
   "about": {
@@ -233,8 +241,11 @@
   "projects": [
     {
       "id": 1,
+      "slug": "plateforme-e-commerce-agent-ia",
       "title": "Plateforme E-commerce + Agent IA",
+      "subtitle": "",
       "description": "Plateforme e-commerce intégrant un agent conversationnel basé sur des algorithmes NLP et des réseaux de neurones. Interfaces responsives, logique métier e-commerce, flux de paiement sécurisés.",
+      "details": "",
       "emoji": "🛒",
       "image": "",
       "tags": [
@@ -247,12 +258,25 @@
         "demo": "",
         "github": "https://gitlab.com/conradwaffeu/backend_neoshop.git"
       },
-      "featured": true
+      "featured": true,
+      "period": "",
+      "context": "",
+      "role": "",
+      "team": "",
+      "status": "",
+      "experience": "",
+      "features": [],
+      "challenges": [],
+      "results": [],
+      "images": []
     },
     {
       "id": 2,
+      "slug": "application-de-location-de-logement",
       "title": "Application de location de logement",
+      "subtitle": "",
       "description": "Application web full-stack de location de logement développée en équipe. Déployée en production avec gestion des retours utilisateurs réels.",
+      "details": "",
       "emoji": "🏠",
       "image": "",
       "tags": [
@@ -264,12 +288,25 @@
         "demo": "https://eyangless.com",
         "github": ""
       },
-      "featured": true
+      "featured": true,
+      "period": "",
+      "context": "",
+      "role": "",
+      "team": "",
+      "status": "",
+      "experience": "",
+      "features": [],
+      "challenges": [],
+      "results": [],
+      "images": []
     },
     {
       "id": 3,
+      "slug": "serious-game-resilience-numerique",
       "title": "Serious Game — Résilience Numérique",
+      "subtitle": "",
       "description": "Serious game sur la résilience numérique développé lors de la Nuit de l'Info 2025, sous contrainte de temps en réponse aux pannes mondiales des GAFAM.",
+      "details": "",
       "emoji": "🎮",
       "image": "",
       "tags": [
@@ -281,12 +318,25 @@
         "demo": "",
         "github": "https://github.com/MRGUY10/NIRD-Platform.git"
       },
-      "featured": true
+      "featured": true,
+      "period": "",
+      "context": "",
+      "role": "",
+      "team": "",
+      "status": "",
+      "experience": "",
+      "features": [],
+      "challenges": [],
+      "results": [],
+      "images": []
     },
     {
       "id": 4,
+      "slug": "detection-d-embouteillages-par-ia",
       "title": "Détection d'embouteillages par IA",
+      "subtitle": "",
       "description": "Solution de détection d'embouteillages par IA (YOLOv9) avec interface web interactive. Réalisée lors du hackathon CONIA 2025 en 3 jours. Lauréat du Ministère des Postes et Télécommunications.",
+      "details": "",
       "emoji": "🚦",
       "image": "",
       "tags": [
@@ -299,12 +349,25 @@
         "demo": "",
         "github": "https://gitlab.com/ChrisEvrad/traffic-analysis-microservice-final.git"
       },
-      "featured": true
+      "featured": true,
+      "period": "",
+      "context": "",
+      "role": "",
+      "team": "",
+      "status": "",
+      "experience": "",
+      "features": [],
+      "challenges": [],
+      "results": [],
+      "images": []
     },
     {
       "id": 5,
+      "slug": "chatbot-ia-la-poste",
       "title": "Chatbot IA — La Poste",
+      "subtitle": "",
       "description": "Maintenance et évolution d'une application IA intégrant Ollama. Refactorisation du code, optimisation des modèles LLM, intégration audio et renforcement de la sécurité applicative.",
+      "details": "",
       "emoji": "💬",
       "image": "",
       "tags": [
@@ -317,12 +380,25 @@
         "demo": "",
         "github": "https://github.com/amin690/RAGAdmin-V3.git"
       },
-      "featured": false
+      "featured": false,
+      "period": "",
+      "context": "",
+      "role": "",
+      "team": "",
+      "status": "",
+      "experience": "la-poste",
+      "features": [],
+      "challenges": [],
+      "results": [],
+      "images": []
     },
     {
       "id": 6,
+      "slug": "promotion-du-tourisme",
       "title": "Promotion du tourisme",
+      "subtitle": "",
       "description": "Pipeline Big Data de bout en bout pour le tourisme en train en Nouvelle-Aquitaine, réalisé dans le cadre d'un défi SNCF. Le projet couvre l'ingestion temps réel via Kafka, le stockage en Data Lake (MinIO), la transformation des données avec PySpark selon l'architecture Bronze/Silver/Gold, et l'orchestration des pipelines avec Airflow le tout conteneurisé avec Docker. Les données enrichies (gares, POI touristiques, pistes cyclables, disponibilités TGV MAX) alimentent une application Streamlit de cartographie interactive avec comparateur d'empreinte carbone.",
+      "details": "",
       "emoji": "💬",
       "image": "",
       "tags": [
@@ -337,12 +413,25 @@
         "demo": "",
         "github": "https://github.com/leaticia-wandji-3il/OpenData_SNCF.git"
       },
-      "featured": false
+      "featured": false,
+      "period": "",
+      "context": "",
+      "role": "",
+      "team": "",
+      "status": "",
+      "experience": "",
+      "features": [],
+      "challenges": [],
+      "results": [],
+      "images": []
     },
     {
       "id": 7,
+      "slug": "gestion-des-examens-universitaires",
       "title": "Gestion des examens universitaires",
+      "subtitle": "",
       "description": "Application critique de gestion des examens universitaires avec Spring Boot. Sécurisation des anonymats, intégrité des bases de données et digitalisation des résultats.",
+      "details": "",
       "emoji": "📋",
       "image": "",
       "tags": [
@@ -354,12 +443,23 @@
         "demo": "",
         "github": "https://gitlab.com/wackfy4x/anonymat_stage.git"
       },
-      "featured": false
+      "featured": false,
+      "period": "",
+      "context": "",
+      "role": "",
+      "team": "",
+      "status": "",
+      "experience": "universite-saint-jean",
+      "features": [],
+      "challenges": [],
+      "results": [],
+      "images": []
     }
   ],
   "experiences": [
     {
       "id": 1,
+      "slug": "commite-centre-et-sud",
       "title": "Développeur Fullstack & IA",
       "company": "Commite Centre et Sud",
       "period": "2026 – Présent",
@@ -371,10 +471,23 @@
         "Contrat de professionnalisation"
       ],
       "description": "Stage concluant, prolongé par un contrat de professionnalisation : intégration durable à l'équipe technique, en parallèle du cycle ingénieur à 3iL.",
-      "tags": []
+      "tags": [],
+      "missions": [],
+      "achievements": [],
+      "companyInfo": {
+        "logo": "",
+        "sector": "",
+        "size": "",
+        "location": "",
+        "founded": "",
+        "website": "",
+        "linkedin": "",
+        "description": ""
+      }
     },
     {
       "id": 2,
+      "slug": "la-poste",
       "title": "Développeur Fullstack & IA",
       "company": "La Poste",
       "period": "Janvier 2026",
@@ -387,10 +500,23 @@
         "React JS",
         "LLM",
         "Agile"
-      ]
+      ],
+      "missions": [],
+      "achievements": [],
+      "companyInfo": {
+        "logo": "",
+        "sector": "",
+        "size": "",
+        "location": "",
+        "founded": "",
+        "website": "",
+        "linkedin": "",
+        "description": ""
+      }
     },
     {
       "id": 3,
+      "slug": "dowhile-sarl",
       "title": "Développeur Web & Mobile",
       "company": "DoWhile SARL",
       "period": "Mai 2025 – Septembre 2025",
@@ -401,10 +527,23 @@
         "React Native",
         "Express.js",
         "MongoDB"
-      ]
+      ],
+      "missions": [],
+      "achievements": [],
+      "companyInfo": {
+        "logo": "",
+        "sector": "",
+        "size": "",
+        "location": "",
+        "founded": "",
+        "website": "",
+        "linkedin": "",
+        "description": ""
+      }
     },
     {
       "id": 4,
+      "slug": "universite-saint-jean",
       "title": "Assistant Direction des Services Informatiques",
       "company": "Université Saint Jean",
       "period": "Juillet 2024 – Septembre 2024",
@@ -415,7 +554,19 @@
         "Java",
         "Spring Boot",
         "SQL"
-      ]
+      ],
+      "missions": [],
+      "achievements": [],
+      "companyInfo": {
+        "logo": "",
+        "sector": "",
+        "size": "",
+        "location": "",
+        "founded": "",
+        "website": "",
+        "linkedin": "",
+        "description": ""
+      }
     }
   ],
   "hackathons": [

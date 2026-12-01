@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import data from '../../data/portfolio.json';
+import { useContent } from '../../content/ContentContext.jsx';
 import { SectionHeader } from '../ui/index.jsx';
 import { useReveal, useRevealOnce } from '../../hooks/useReveal.js';
 
@@ -31,6 +31,7 @@ function LangRing({ lang, index }) {
 }
 
 export default function SoftSkillsLanguages() {
+  const data = useContent();
   const { softSkills, languages } = data;
   const wordsRef = useReveal();
   if (!softSkills?.length && !languages?.length) return null;

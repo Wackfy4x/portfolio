@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import data from '../../data/portfolio.json';
+import { useContent, splitName } from '../../content/ContentContext.jsx';
+import SectionLink from './SectionLink.jsx';
 import { RollText, LocalTime } from '../ui/index.jsx';
 
 const NAV_LINKS = [
@@ -51,32 +52,33 @@ export default function Navbar() {
     return () => document.removeEventListener('keydown', onKey);
   }, [menuOpen]);
 
-  const [first, second] = data.profile.name.split(' ').slice(2);
+  const data = useContent();
+  const { first, second } = splitName(data.profile.name);
 
   return (
     <>
       <nav className={`navbar${scrolled ? ' navbar--scrolled' : ''}${hidden && !menuOpen ? ' navbar--hidden' : ''}`}>
-        <a href="#hero" className="navbar__logo" aria-label="Retour en haut">
+        <SectionLink href="#hero" className="navbar__logo" aria-label="Retour en haut">
           <span className="navbar__mark">wc</span>
           <span className="navbar__logo-name">
             <RollText>{`${first} ${second}`}</RollText>
           </span>
-        </a>
+        </SectionLink>
 
         <ul className="navbar__links">
           {NAV_LINKS.slice(0, -1).map(({ href, label }) => (
             <li key={href}>
-              <a href={href} className={`navbar__link${active === href.slice(1) ? ' active' : ''}`}>
+              <SectionLink href={href} className={`navbar__link${active === href.slice(1) ? ' active' : ''}`}>
                 <RollText>{label}</RollText>
-              </a>
+              </SectionLink>
             </li>
           ))}
         </ul>
 
-        <a href="#contact" className="navbar__cta">
+        <SectionLink href="#contact" className="navbar__cta">
           <span className="navbar__cta-dot" />
           <RollText>Me contacter</RollText>
-        </a>
+        </SectionLink>
 
         <button
           className={`navbar__burger${menuOpen ? ' open' : ''}`}
@@ -93,10 +95,10 @@ export default function Navbar() {
         <ul className="mobile-menu__list">
           {NAV_LINKS.map(({ href, label }, i) => (
             <li key={href} style={{ '--i': i }}>
-              <a href={href} className="mobile-menu__link" onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
+              <SectionLink href={href} className="mobile-menu__link" onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
                 <span className="mobile-menu__num">0{i + 1}</span>
                 {label}
-              </a>
+              </SectionLink>
             </li>
           ))}
         </ul>
